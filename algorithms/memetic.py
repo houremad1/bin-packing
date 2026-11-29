@@ -12,41 +12,10 @@ from genetic_algorithm import (
     tournament_selection,
     order_crossover,
     swap_mutation,
-    apply_elitism
+    apply_elitism,
+    termination,
 )
-# termination
 
-def termination(
-    generation: int,
-    max_generations: int,
-    best_fitness: tuple[int, float],
-    items: List[int],
-    bin_capacity: int,
-    no_improvement: int,
-    patience: int = 50,
-) -> bool:
-    if bin_capacity <= 0:
-        raise ValueError("Bin capacity must be positive")
-    if max_generations < 1:
-        raise ValueError("Maximum generations must be positive")
-    if patience < 1:
-        raise ValueError("Patience must be positive")
-    if generation < 0 or no_improvement < 0:
-        raise ValueError("Counters cannot be negative")
-
-    if generation >= max_generations:
-        return True
-
-    # Stop when the theoretical minimum number of bins is reached:
-    # the solution cannot use fewer bins than this.
-    lower_bound = math.ceil(sum(items) / bin_capacity)
-    if best_fitness[0] == lower_bound:
-        return True
-
-    if no_improvement >= patience:
-        return True
-
-    return False
 
 
 # Local search (hill-climbing) on a packing.
