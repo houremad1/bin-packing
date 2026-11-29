@@ -6,7 +6,6 @@ from typing import List
 
 from genetic_algorithm import (
     Individual,
-    encode,
     decode,
     fitness,
     initialize_population,
