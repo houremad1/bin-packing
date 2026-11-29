@@ -14,8 +14,6 @@ from genetic_algorithm import (
     swap_mutation,
     apply_elitism
 )
-
-
 # termination
 
 def termination(
@@ -39,8 +37,12 @@ def termination(
     if generation >= max_generations:
         return True
 
-    # Do not stop just because the theoretical minimum number of bins
-    # has been reached: the second fitness component may still improve.
+    # Stop when the theoretical minimum number of bins is reached:
+    # the solution cannot use fewer bins than this.
+    lower_bound = math.ceil(sum(items) / bin_capacity)
+    if best_fitness[0] == lower_bound:
+        return True
+
     if no_improvement >= patience:
         return True
 
