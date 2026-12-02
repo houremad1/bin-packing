@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { solveInPython } from './python.js'
+import { solveInPython, pythonReady } from './python.js'
 
 const ALGORITHMS = {
   backtracking: 'Backtracking',
@@ -33,7 +33,7 @@ export default function App() {
   const [params, setParams] = useState({ population_size: 100, max_generations: 200, crossover_rate: 0.8, mutation_rate: 0.1 })
   const [run, setRun] = useState(null)
   const [active, setActive] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState('')
   const [serverError, setServerError] = useState('')
 
   const capacityError = Number.isInteger(capacity) && capacity > 0 ? '' : 'Capacity must be a positive whole number'
@@ -50,17 +50,17 @@ export default function App() {
   }
 
   async function solve() {
-    setLoading(true)
+    setLoading(pythonReady ? 'Solving…' : 'Loading Python…')
     setServerError('')
     try {
       await new Promise((resolve) => setTimeout(resolve, 50))
       const results = await solveInPython({ items, capacity, params, algorithms: chosen })
       setRun({ items, capacity, results })
       setActive((results.find((r) => !r.error) || results[0]).name)
-    } catch {
-      setServerError('Could not load Python. Check your internet connection and try again.')
+    } catch (error) {
+      setServerError(`Something went wrong: ${error.message || error}`)
     }
-    setLoading(false)
+    setLoading('')
   }
 
   const results = run ? run.results : []
@@ -120,7 +120,7 @@ export default function App() {
         <div className="full actions">
           {serverError && <span className="error">{serverError}</span>}
           <button className="primary" disabled={!canSolve} onClick={solve}>
-            {loading ? 'Solving…' : 'Solve'}
+            {loading || 'Solve'}
           </button>
         </div>
       </section>
