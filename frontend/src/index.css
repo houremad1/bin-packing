@@ -146,8 +146,6 @@ button:focus-visible, input:focus-visible, summary:focus-visible, .pill:has(inpu
   overflow: hidden;
 }
 
-
-
 @media (max-width: 700px) {
   .inputs { grid-template-columns: 1fr; }
   .settings { grid-template-columns: 1fr 1fr; }
