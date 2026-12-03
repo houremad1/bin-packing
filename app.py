@@ -1,25 +1,37 @@
+import ast
 import json
 import math
 import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent / "algorithms"))
+ALGORITHMS = Path(__file__).parent / "algorithms"
+sys.path.insert(0, str(ALGORITHMS))
 
-import backtracking
 from genetic import genetic_algorithm
 from memetic import memetic_algorithm
+
+
+def load_functions(path):
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    tree.body = [node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.Import, ast.ImportFrom))]
+    namespace = {}
+    exec(compile(tree, str(path), "exec"), namespace)
+    return namespace
+
+
+backtracking = load_functions(ALGORITHMS / "backtracking.py")
 
 
 def run_backtracking(items, capacity):
     if any(size <= 0 or size > capacity for size in items):
         raise ValueError("Item exceeds bin capacity")
-    backtracking.best = None
-    backtracking.backtracking(list(items), capacity, [])
+    backtracking["best"] = None
+    backtracking["backtracking"](list(items), capacity, [])
     free = {}
     for index, size in enumerate(items):
         free.setdefault(size, []).append(index)
-    return [[free[size].pop() for size in bin_sizes] for bin_sizes in backtracking.best]
+    return [[free[size].pop() for size in bin_sizes] for bin_sizes in backtracking["best"]]
 
 
 SOLVERS = {
