@@ -47,9 +47,11 @@ def backtracking(items, capacity, bins):
     bins.pop()
 
 
-items, capacity = read_input()
 best = None
-backtracking(list(items.values()), capacity, [])
-print(len(best), best)
+
+if __name__ == "__main__":
+    items, capacity = read_input()
+    backtracking(list(items.values()), capacity, [])
+    print(len(best), best)
 
 

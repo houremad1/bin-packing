@@ -6,18 +6,24 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "algorithms"))
 
+import backtracking
 from genetic import genetic_algorithm
 from memetic import memetic_algorithm
 
-try:
-    from backtracking import backtracking
-except ImportError:
-    def backtracking(items, bin_capacity):
-        raise NotImplementedError("algorithms/backtracking.py is not added yet")
+
+def run_backtracking(items, capacity):
+    if any(size <= 0 or size > capacity for size in items):
+        raise ValueError("Item exceeds bin capacity")
+    backtracking.best = None
+    backtracking.backtracking(list(items), capacity, [])
+    free = {}
+    for index, size in enumerate(items):
+        free.setdefault(size, []).append(index)
+    return [[free[size].pop() for size in bin_sizes] for bin_sizes in backtracking.best]
 
 
 SOLVERS = {
-    "backtracking": lambda items, cap, params: backtracking(items, cap),
+    "backtracking": lambda items, cap, params: run_backtracking(items, cap),
     "genetic": lambda items, cap, params: genetic_algorithm(items, cap, **params)[1],
     "memetic": lambda items, cap, params: memetic_algorithm(items, cap, **params)[1],
 }
