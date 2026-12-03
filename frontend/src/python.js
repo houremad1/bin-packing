@@ -1,21 +1,23 @@
-import app from '../../app.py?raw'
+import appCode from '../../app.py?raw'
 
 const algorithms = import.meta.glob('../../algorithms/*.py', { query: '?raw', import: 'default', eager: true })
+const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs'
 
-export let pythonReady = false
+export let loaded = false
 
-const ready = Promise.resolve().then(() => loadPyodide()).then((pyodide) => {
-  pyodide.FS.mkdirTree('/project/algorithms')
-  pyodide.FS.writeFile('/project/app.py', app)
-  for (const [path, code] of Object.entries(algorithms)) {
-    pyodide.FS.writeFile(`/project/algorithms/${path.split('/').pop()}`, code)
-  }
-  pyodide.runPython("import sys; sys.path.insert(0, '/project')")
-  pythonReady = true
-  return pyodide.pyimport('app')
-})
+const app = import(/* @vite-ignore */ PYODIDE)
+  .then(({ loadPyodide }) => loadPyodide())
+  .then((pyodide) => {
+    pyodide.FS.mkdirTree('/project/algorithms')
+    pyodide.FS.writeFile('/project/app.py', appCode)
+    for (const [path, code] of Object.entries(algorithms)) {
+      pyodide.FS.writeFile(`/project/algorithms/${path.split('/').pop()}`, code)
+    }
+    pyodide.runPython("import sys; sys.path.insert(0, '/project')")
+    loaded = true
+    return pyodide.pyimport('app')
+  })
 
-export async function solveInPython(request) {
-  const app = await ready
-  return JSON.parse(app.run(JSON.stringify(request)))
+export async function solve(request) {
+  return JSON.parse((await app).run(JSON.stringify(request)))
 }

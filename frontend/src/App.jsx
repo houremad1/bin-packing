@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { solveInPython, pythonReady } from './python.js'
+
+const engine = import.meta.env.VITE_ENGINE === 'js' ? import('./solvers.js') : import('./python.js')
 
 const ALGORITHMS = {
   backtracking: 'Backtracking',
@@ -50,11 +51,12 @@ export default function App() {
   }
 
   async function solve() {
-    setLoading(pythonReady ? 'Solving…' : 'Loading Python…')
     setServerError('')
     try {
+      const solver = await engine
+      setLoading(solver.loaded ? 'Solving…' : 'Loading Python…')
       await new Promise((resolve) => setTimeout(resolve, 50))
-      const results = await solveInPython({ items, capacity, params, algorithms: chosen })
+      const results = await solver.solve({ items, capacity, params, algorithms: chosen })
       setRun({ items, capacity, results })
       setActive((results.find((r) => !r.error) || results[0]).name)
     } catch (error) {
@@ -103,6 +105,9 @@ export default function App() {
               </label>
             ))}
           </div>
+          {chosen.includes('backtracking') && items.length > 15 && (
+            <span className="muted small">Backtracking tries every option, so it can take a while with more than 15 items.</span>
+          )}
         </fieldset>
 
         <details className="full">
