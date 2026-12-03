@@ -5,7 +5,7 @@ const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs'
 
 export let loaded = false
 
-const app = import(/* @vite-ignore */ PYODIDE)
+const app = import(PYODIDE)
   .then(({ loadPyodide }) => loadPyodide())
   .then((pyodide) => {
     pyodide.FS.mkdirTree('/project/algorithms')
