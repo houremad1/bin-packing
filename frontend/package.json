@@ -5,8 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "deploy": "vite build && npx wrangler deploy",
-    "deploy:demo": "vite build --mode demo && npx wrangler deploy --name bin-packing-demo"
+    "deploy": "vite build && npx wrangler deploy"
   },
   "dependencies": {
     "react": "^19.0.0",

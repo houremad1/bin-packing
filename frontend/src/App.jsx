@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const engine = import.meta.env.VITE_ENGINE === 'js' ? import('./solvers.js') : import('./python.js')
+const engine = import('./python.js')
 
 const ALGORITHMS = {
   backtracking: 'Backtracking',
