@@ -1,28 +1,26 @@
+import math
+
+
 def read_input():
     capacity=int(input("enter the capacity of bins\n"))   
-    itemid=int(input("enter your item id if you need to stop enter -1\n"))
-    items={}
-    while(itemid!=-1):
-        if itemid in items:                              
-          print("this id already exists")
-          itemid=int(input("enter your item id if you need to stop enter -1\n"))
-          continue
-
-        size=int(input("enter the size of your item\n"))
-
+    size=int(input("enter the size of your item if you need to stop enter -1\n"))
+    items=[]
+    while(size!=-1):
         if size<=0 or size>capacity:                     
            print("size must be > 0 and <= capacity")
-           itemid=int(input("enter your item id if you need to stop enter -1\n"))
+           size=int(input("enter the size of your item if you need to stop enter -1\n"))
            continue
 
-        items[itemid]=size
-        itemid=int(input("enter your item id if you need to stop enter -1\n"))
+        items.append(size)
+        size=int(input("enter the size of your item if you need to stop enter -1\n"))
     return items,capacity
 
 def backtracking(items, capacity, bins):
     global best
-    # Pruning
-    if best is not None and len(bins) >= len(best):
+    # Pruning (Lower bound)
+    free = sum(b[0] for b in bins)
+    need = math.ceil(max(0, sum(items) - free) / capacity)
+    if best is not None and len(bins) + need >= len(best):
         return
     # Base case
     if len(items) == 0:
@@ -47,9 +45,8 @@ def backtracking(items, capacity, bins):
     bins.pop()
 
 
-items, capacity = read_input()
-best = None
-backtracking(list(items.values()), capacity, [])
-print(len(best), best)
-
-
+if __name__ == "__main__":
+    items, capacity = read_input()
+    best = None
+    backtracking(sorted(items, reverse=True), capacity, [])
+    print(len(best), best)
