@@ -17,7 +17,7 @@ def read_input():
 
 def backtracking(items, capacity, bins):
     global best
-    # Pruning (Lower bound)
+    # Pruning 
     free = sum(b[0] for b in bins)
     need = math.ceil(max(0, sum(items) - free) / capacity)
     if best is not None and len(bins) + need >= len(best):
