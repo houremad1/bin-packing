@@ -1,4 +1,4 @@
-from representation import Individual, fitness
+from .representation import Individual, fitness
 from typing import List
 import random
 

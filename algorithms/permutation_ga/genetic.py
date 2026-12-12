@@ -2,7 +2,7 @@ import random
 from typing import List
 import math
 
-from representation import (
+from .representation import (
     Individual,
     encode,
     decode,
@@ -10,10 +10,10 @@ from representation import (
     initialize_population,
 )
 
-from selection import tournament_selection
-from crossover import order_crossover
-from mutation import swap_mutation
-from survivor_selection import apply_elitism
+from .selection import tournament_selection
+from .crossover import order_crossover
+from .mutation import swap_mutation
+from .survivor_selection import apply_elitism
 
 
  # termination

@@ -1,5 +1,5 @@
 from typing import List
-from representation import Individual, fitness
+from .representation import Individual, fitness
 
 # Create a copy of the current population.
 # Calculate the fitness of each chromosome.

@@ -1,6 +1,6 @@
 import random
 
-from representation import Individual
+from .representation import Individual
 
 # Check the mutation probability before applying mutation.
 # Randomly select two different positions in the chromosome.

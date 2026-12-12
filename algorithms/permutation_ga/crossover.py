@@ -1,6 +1,6 @@
 import random
 
-from representation import Individual
+from .representation import Individual
 
 
 # Select two random crossover points.
