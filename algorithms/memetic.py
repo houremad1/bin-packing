@@ -129,7 +129,26 @@ def improve(
     return best
 
 
+# Survivor selection (mu + lambda):
+# parents and children compete together and only the best
+# population_size chromosomes survive to the next generation.
+def mu_plus_lambda(
+    parents: List[Individual],
+    children: List[Individual],
+    items: List[int],
+    bin_capacity: int,
+) -> List[Individual]:
+    pool = parents + children
+    pool.sort(key=lambda chromosome: fitness(chromosome, items, bin_capacity))
+    return [chromosome.copy() for chromosome in pool[: len(parents)]]
+
+
 # The Memetic Algorithm: a standard GA loop with 3 additions (marked  <<< MA ).
+# use_local_search=False turns off the learning step, so the same loop runs as
+# a plain GA (used to measure the effect of local search).
+# survivor_selection:
+#   "generational"   : children replace the parents, the best elite_size are kept (elitism).
+#   "mu_plus_lambda" : parents and children compete, the best population_size survive.
 def memetic_algorithm(
     items: List[int],
     bin_capacity: int,
@@ -141,6 +160,9 @@ def memetic_algorithm(
     elite_size: int = 2,
     patience: int = 50,
     history: list | None = None,
+    fitness_history: list | None = None,
+    use_local_search: bool = True,
+    survivor_selection: str = "generational",
 ) -> tuple[Individual, List[List[int]], tuple[int, float]]:
 
     # 0. Input validation
@@ -177,11 +199,19 @@ def memetic_algorithm(
     if type(patience) is not int or patience < 1:
         raise ValueError("Patience must be positive")
 
+    if survivor_selection not in ("generational", "mu_plus_lambda"):
+        raise ValueError("Survivor selection must be 'generational' or 'mu_plus_lambda'")
+
+    def learn(chromosome):
+        if use_local_search:
+            return improve(chromosome, items, bin_capacity)
+        return chromosome
+
     # 1. Initialize population
     population = initialize_population(items, population_size)
 
     # <<< MA (change 1): every individual of the first generation learns
-    population = [improve(c, items, bin_capacity) for c in population]
+    population = [learn(c) for c in population]
 
     # 2. Find the initial best chromosome
     best_chromosome = min(
@@ -194,6 +224,8 @@ def memetic_algorithm(
     no_improvement = 0
     if history is not None:
         history.append(best_fitness[0])  # best number of bins per generation
+    if fitness_history is not None:
+        fitness_history.append(-best_fitness[1])  # best sum of squared bin fill
 
     # 3. Repeat until a termination condition is reached
     while not termination(
@@ -206,8 +238,11 @@ def memetic_algorithm(
         patience,
     ):
 
-        # 4. Preserve the best chromosomes
-        new_population = apply_elitism(population, items, bin_capacity, elite_size)
+        # 4. Preserve the best chromosomes (only in generational replacement)
+        if survivor_selection == "generational":
+            new_population = apply_elitism(population, items, bin_capacity, elite_size)
+        else:
+            new_population = []
 
         # 5. Generate offspring
         while len(new_population) < population_size:
@@ -233,18 +268,21 @@ def memetic_algorithm(
             child2 = swap_mutation(child2, mutation_rate)
 
             # <<< MA (change 2): each new child learns (local search) before joining
-            child1 = improve(child1, items, bin_capacity)
+            child1 = learn(child1)
 
             # Add offspring to the new population
             new_population.append(child1)
 
             if len(new_population) < population_size:
                 # <<< MA (change 3): same for the second child
-                child2 = improve(child2, items, bin_capacity)
+                child2 = learn(child2)
                 new_population.append(child2)
 
         # 6. Replace the old population
-        population = new_population
+        if survivor_selection == "mu_plus_lambda":
+            population = mu_plus_lambda(population, new_population, items, bin_capacity)
+        else:
+            population = new_population
 
         # 7. Find the best chromosome in this generation
         current_best = min(
@@ -264,6 +302,8 @@ def memetic_algorithm(
         generation += 1
         if history is not None:
             history.append(best_fitness[0])
+        if fitness_history is not None:
+            fitness_history.append(-best_fitness[1])
 
     # 9. Decode the best chromosome
     best_bins = decode(best_chromosome, items, bin_capacity)
@@ -276,16 +316,17 @@ def memetic_algorithm(
 # Returns everything the comparison display needs for the MA.
 def run_with_metrics(items: List[int], bin_capacity: int, **params) -> dict:
     history = []
+    fitness_history = []
     start = time.perf_counter()
     chromosome, bins, fit = memetic_algorithm(
-        items, bin_capacity, history=history, **params
+        items, bin_capacity, history=history, fitness_history=fitness_history, **params
     )
     elapsed = time.perf_counter() - start
 
     lower_bound = math.ceil(sum(items) / bin_capacity)
     loads = [sum(items[i] for i in b) for b in bins]
     return {
-        "algorithm": "Memetic Algorithm",
+        "algorithm": "Memetic Algorithm" if params.get("use_local_search", True) else "GA (no local search)",
         "chromosome": chromosome,
         "bins": bins,
         "num_bins": len(bins),
@@ -294,6 +335,7 @@ def run_with_metrics(items: List[int], bin_capacity: int, **params) -> dict:
         "time_seconds": elapsed,
         "generations": len(history) - 1,
         "history": history,  # best bin count after each generation (for plots)
+        "fitness_history": fitness_history,  # best sum of squared fill per generation
     }
 
 
