@@ -8,7 +8,7 @@ from pathlib import Path
 ALGORITHMS = Path(__file__).parent / "algorithms"
 sys.path.insert(0, str(ALGORITHMS))
 
-from genetic import genetic_algorithm
+from permutation_ga.genetic import genetic_algorithm
 from memetic import memetic_algorithm
 
 

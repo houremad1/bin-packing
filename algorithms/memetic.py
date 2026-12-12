@@ -4,7 +4,7 @@ import math
 import time
 from typing import List
 
-from genetic import (
+from permutation_ga.genetic import (
     Individual,
     decode,
     fitness,
