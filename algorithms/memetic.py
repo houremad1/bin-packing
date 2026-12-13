@@ -9,12 +9,9 @@ from permutation_ga.genetic import (
     decode,
     fitness,
     initialize_population,
-    select_parent,
-    apply_crossover,
-    apply_mutation,
-    SELECTION_METHODS,
-    CROSSOVER_METHODS,
-    MUTATION_METHODS,
+    tournament_selection,
+    order_crossover,
+    swap_mutation,
     apply_elitism,
     termination,
 )
@@ -147,8 +144,6 @@ def mu_plus_lambda(
 
 
 # The Memetic Algorithm: a standard GA loop with 3 additions (marked  <<< MA ).
-# selection / crossover / mutation choose the operators from permutation_ga
-# ("tournament" or "rank", "ox" or "pmx", "swap" or "inversion").
 # use_local_search=False turns off the learning step, so the same loop runs as
 # a plain GA (used to measure the effect of local search).
 # survivor_selection:
@@ -168,9 +163,6 @@ def memetic_algorithm(
     fitness_history: list | None = None,
     use_local_search: bool = True,
     survivor_selection: str = "generational",
-    selection: str = "tournament",
-    crossover: str = "ox",
-    mutation: str = "swap",
 ) -> tuple[Individual, List[List[int]], tuple[int, float]]:
 
     # 0. Input validation
@@ -209,15 +201,6 @@ def memetic_algorithm(
 
     if survivor_selection not in ("generational", "mu_plus_lambda"):
         raise ValueError("Survivor selection must be 'generational' or 'mu_plus_lambda'")
-
-    if selection not in SELECTION_METHODS:
-        raise ValueError("Selection must be one of " + str(SELECTION_METHODS))
-
-    if crossover not in CROSSOVER_METHODS:
-        raise ValueError("Crossover must be one of " + str(CROSSOVER_METHODS))
-
-    if mutation not in MUTATION_METHODS:
-        raise ValueError("Mutation must be one of " + str(MUTATION_METHODS))
 
     def learn(chromosome):
         if use_local_search:
@@ -265,24 +248,24 @@ def memetic_algorithm(
         while len(new_population) < population_size:
 
             # Parent selection
-            parent1 = select_parent(
-                population, items, bin_capacity, selection, tournament_size
+            parent1 = tournament_selection(
+                population, items, bin_capacity, tournament_size
             )
 
-            parent2 = select_parent(
-                population, items, bin_capacity, selection, tournament_size
+            parent2 = tournament_selection(
+                population, items, bin_capacity, tournament_size
             )
 
             # Crossover
             if random.random() < crossover_rate:
-                child1, child2 = apply_crossover(parent1, parent2, crossover)
+                child1, child2 = order_crossover(parent1, parent2)
             else:
                 child1 = parent1.copy()
                 child2 = parent2.copy()
 
             # Mutation
-            child1 = apply_mutation(child1, mutation_rate, mutation)
-            child2 = apply_mutation(child2, mutation_rate, mutation)
+            child1 = swap_mutation(child1, mutation_rate)
+            child2 = swap_mutation(child2, mutation_rate)
 
             # <<< MA (change 2): each new child learns (local search) before joining
             child1 = learn(child1)
