@@ -117,9 +117,9 @@ def main():
     )
     report.append(text)
 
-    # Separate plots of the MA and GA performance across the generations.
+    # Separate plot of the MA performance across the generations.
+    # (the GA plot is made by ga_experiments.py)
     plot({"MA": results["With local search (MA)"]}, "Memetic Algorithm", "ma_performance.png")
-    plot({"GA": results["Without local search (GA)"]}, "Genetic Algorithm", "ga_performance.png")
 
     # Effect of population size.
     report.append(
@@ -148,6 +148,33 @@ def main():
                 "Generational + elitism": {"survivor_selection": "generational"},
                 "Mu + Lambda": {"survivor_selection": "mu_plus_lambda"},
             },
+        )[0]
+    )
+
+    # Effect of the parent selection approach.
+    report.append(
+        experiment(
+            "MA - Effect of parent selection",
+            "ma_selection.png",
+            {"Tournament": {"selection": "tournament"}, "Rank": {"selection": "rank"}},
+        )[0]
+    )
+
+    # Effect of the crossover approach.
+    report.append(
+        experiment(
+            "MA - Effect of crossover",
+            "ma_crossover.png",
+            {"OX": {"crossover": "ox"}, "PMX": {"crossover": "pmx"}},
+        )[0]
+    )
+
+    # Effect of the mutation approach.
+    report.append(
+        experiment(
+            "MA - Effect of mutation",
+            "ma_mutation.png",
+            {"Swap": {"mutation": "swap"}, "Inversion": {"mutation": "inversion"}},
         )[0]
     )
 

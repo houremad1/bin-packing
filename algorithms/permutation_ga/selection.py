@@ -27,3 +27,31 @@ def tournament_selection(
     winner = candidates[best_index]
 
     return winner.copy()
+
+
+# Rank selection (Baker, 1985).
+# Sort the population from best to worst fitness.
+# Give each chromosome a weight based on its rank:
+# the best gets the largest weight, the worst gets weight 1.
+# Pick one chromosome randomly using these weights.
+# Return a copy of the winner to avoid modifying the original.
+def rank_selection(
+    population: List[Individual],
+    items: List[int],
+    bin_capacity: int,
+) -> Individual:
+
+    if not population:
+        raise ValueError("Population cannot be empty")
+
+    ranked = sorted(
+        population, key=lambda chromosome: fitness(chromosome, items, bin_capacity)
+    )
+    size = len(ranked)
+    weights = []
+    for rank in range(size):
+        weights.append(size - rank)
+
+    winner = random.choices(ranked, weights=weights, k=1)[0]
+
+    return winner.copy()

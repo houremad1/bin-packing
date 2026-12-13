@@ -10,10 +10,46 @@ from .representation import (
     initialize_population,
 )
 
-from .selection import tournament_selection
-from .crossover import order_crossover
-from .mutation import swap_mutation
+from .selection import tournament_selection, rank_selection
+from .crossover import order_crossover, pmx_crossover
+from .mutation import swap_mutation, inversion_mutation
 from .survivor_selection import apply_elitism
+
+
+SELECTION_METHODS = ("tournament", "rank")
+CROSSOVER_METHODS = ("ox", "pmx")
+MUTATION_METHODS = ("swap", "inversion")
+
+
+# Choose a parent with the selected parent selection method.
+def select_parent(
+    population: List[Individual],
+    items: List[int],
+    bin_capacity: int,
+    selection: str = "tournament",
+    tournament_size: int = 3,
+) -> Individual:
+    if selection == "rank":
+        return rank_selection(population, items, bin_capacity)
+    return tournament_selection(population, items, bin_capacity, tournament_size)
+
+
+# Create two children with the selected crossover method.
+def apply_crossover(
+    parent1: Individual, parent2: Individual, crossover: str = "ox"
+) -> tuple[Individual, Individual]:
+    if crossover == "pmx":
+        return pmx_crossover(parent1, parent2)
+    return order_crossover(parent1, parent2)
+
+
+# Mutate a chromosome with the selected mutation method.
+def apply_mutation(
+    chromosome: Individual, mutation_rate: float = 0.1, mutation: str = "swap"
+) -> Individual:
+    if mutation == "inversion":
+        return inversion_mutation(chromosome, mutation_rate)
+    return swap_mutation(chromosome, mutation_rate)
 
 
  # termination
@@ -61,6 +97,10 @@ def genetic_algorithm(
     elite_size: int = 2,
     patience: int = 50,
     history: list | None = None,
+    fitness_history: list | None = None,
+    selection: str = "tournament",
+    crossover: str = "ox",
+    mutation: str = "swap",
 ) -> tuple[Individual, List[List[int]], tuple[int, float]]:
 
     # 0. Input validation
@@ -97,6 +137,15 @@ def genetic_algorithm(
     if type(patience) is not int or patience < 1:
         raise ValueError("Patience must be positive")
 
+    if selection not in SELECTION_METHODS:
+        raise ValueError("Selection must be one of " + str(SELECTION_METHODS))
+
+    if crossover not in CROSSOVER_METHODS:
+        raise ValueError("Crossover must be one of " + str(CROSSOVER_METHODS))
+
+    if mutation not in MUTATION_METHODS:
+        raise ValueError("Mutation must be one of " + str(MUTATION_METHODS))
+
     # 1. Initialize population
     population = initialize_population(items, population_size)
 
@@ -111,6 +160,8 @@ def genetic_algorithm(
     no_improvement = 0
     if history is not None:
         history.append(best_fitness[0])
+    if fitness_history is not None:
+        fitness_history.append(-best_fitness[1])
 
     # 3. Repeat until a termination condition is reached
     while not termination(
@@ -130,24 +181,24 @@ def genetic_algorithm(
         while len(new_population) < population_size:
 
             # Parent selection
-            parent1 = tournament_selection(
-                population, items, bin_capacity, tournament_size
+            parent1 = select_parent(
+                population, items, bin_capacity, selection, tournament_size
             )
 
-            parent2 = tournament_selection(
-                population, items, bin_capacity, tournament_size
+            parent2 = select_parent(
+                population, items, bin_capacity, selection, tournament_size
             )
 
             # Crossover
             if random.random() < crossover_rate:
-                child1, child2 = order_crossover(parent1, parent2)
+                child1, child2 = apply_crossover(parent1, parent2, crossover)
             else:
                 child1 = parent1.copy()
                 child2 = parent2.copy()
 
             # Mutation
-            child1 = swap_mutation(child1, mutation_rate)
-            child2 = swap_mutation(child2, mutation_rate)
+            child1 = apply_mutation(child1, mutation_rate, mutation)
+            child2 = apply_mutation(child2, mutation_rate, mutation)
 
             # Add offspring to the new population
             new_population.append(child1)
@@ -176,6 +227,8 @@ def genetic_algorithm(
         generation += 1
         if history is not None:
             history.append(best_fitness[0])
+        if fitness_history is not None:
+            fitness_history.append(-best_fitness[1])
 
     # 9. Decode the best chromosome
     best_bins = decode(best_chromosome, items, bin_capacity)
