@@ -10,6 +10,7 @@ sys.path.insert(0, str(ALGORITHMS))
 
 from permutation_ga.genetic import genetic_algorithm
 from memetic import memetic_algorithm
+from grouping_ga.algorithm import grouping_algorithm
 
 
 def load_functions(path):
@@ -35,16 +36,20 @@ def run_backtracking(items, capacity):
 
 
 SOLVERS = {
-    "backtracking": lambda items, cap, params: run_backtracking(items, cap),
-    "genetic": lambda items, cap, params: genetic_algorithm(items, cap, **params)[1],
-    "memetic": lambda items, cap, params: memetic_algorithm(items, cap, **params)[1],
+    "backtracking": lambda items, cap, params, history: run_backtracking(items, cap),
+    "genetic": lambda items, cap, params, history: genetic_algorithm(items, cap, history=history, **params)[1],
+    "memetic": lambda items, cap, params, history: memetic_algorithm(items, cap, history=history, **params)[1],
+    "grouping": lambda items, cap, params, history: grouping_algorithm(
+        items, cap, params["population_size"], params["max_generations"], history=history
+    )[1],
 }
 
 
 def solve(name, items, capacity, params):
     start = time.perf_counter()
+    history = []
     try:
-        bins = SOLVERS[name](items, capacity, params)
+        bins = SOLVERS[name](items, capacity, params, history)
     except Exception as error:
         return {"name": name, "error": str(error)}
     loads = [sum(items[i] for i in b) for b in bins]
@@ -56,6 +61,7 @@ def solve(name, items, capacity, params):
         "lower_bound": math.ceil(sum(items) / capacity),
         "utilization": sum(loads) / (len(bins) * capacity),
         "time": time.perf_counter() - start,
+        "history": history,
     }
 
 

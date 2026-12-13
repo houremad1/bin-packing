@@ -99,6 +99,20 @@ button:focus-visible, input:focus-visible, summary:focus-visible, .pill:has(inpu
 .primary:hover:not(:disabled) { opacity: 0.85; }
 .primary:disabled { opacity: 0.4; cursor: not-allowed; }
 
+.secondary {
+  flex-shrink: 0;
+  padding: 9px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+.secondary:hover { border-color: var(--accent); }
+
 .link { background: none; border: none; padding: 0; color: var(--muted); font-size: 0.85rem; font-weight: 500; text-decoration: underline; }
 .link:hover { color: var(--text); }
 
@@ -146,8 +160,15 @@ button:focus-visible, input:focus-visible, summary:focus-visible, .pill:has(inpu
   overflow: hidden;
 }
 
+.spaced { margin-top: 12px; }
+.chart { width: 100%; height: auto; margin-top: 12px; font-size: 12px; fill: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 99px; margin-right: 6px; }
+.dash { display: inline-block; width: 16px; border-top: 2px dashed #a1a1aa; margin-right: 6px; vertical-align: middle; }
+
 @media (max-width: 700px) {
   .inputs { grid-template-columns: 1fr; }
   .settings { grid-template-columns: 1fr 1fr; }
   .primary { width: 100%; }
+  header.row-between { flex-direction: column; align-items: flex-start; }
 }

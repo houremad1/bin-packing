@@ -1,6 +1,5 @@
 import { useState } from 'react'
-
-const engine = import('./python.js')
+import { engine, formatTime, parseItems, Bins } from './shared.jsx'
 
 const ALGORITHMS = {
   backtracking: 'Backtracking',
@@ -14,18 +13,6 @@ const SETTINGS = [
   ['crossover_rate', 'Crossover rate', 0.05],
   ['mutation_rate', 'Mutation rate', 0.05],
 ]
-
-const color = (i) => `hsl(${(i * 47) % 360} 70% 80%)`
-
-const formatTime = (t) => (t < 1 ? `${(t * 1000).toFixed(1)} ms` : `${t.toFixed(2)} s`)
-
-function parseItems(text, capacity) {
-  const items = text.split(/[\s,]+/).filter(Boolean).map(Number)
-  if (!items.length) return [items, 'Add at least one item']
-  if (items.some((n) => !Number.isInteger(n) || n <= 0)) return [items, 'Sizes must be positive whole numbers']
-  if (items.some((n) => n > capacity)) return [items, `Every item must fit in a bin (≤ ${capacity})`]
-  return [items, '']
-}
 
 export default function App() {
   const [itemsText, setItemsText] = useState('4, 3, 5, 4, 1, 2, 4')
@@ -72,9 +59,12 @@ export default function App() {
 
   return (
     <div className="page">
-      <header>
-        <h1>Bin Packing Solver</h1>
-        <p className="muted">Pack items into as few bins as possible and compare three algorithms.</p>
+      <header className="row-between">
+        <div>
+          <h1>Bin Packing Solver</h1>
+          <p className="muted">Pack items into as few bins as possible and compare three algorithms.</p>
+        </div>
+        <a className="secondary" href="#compare">Permutation GA vs Grouping GA →</a>
       </header>
 
       <section className="card inputs">
@@ -162,22 +152,7 @@ export default function App() {
               {shown.error ? (
                 <p className="error">{shown.error}</p>
               ) : (
-                <div className="bins">
-                  {shown.bins.map((bin, b) => (
-                    <div key={`${shown.name}-${b}`} className="bin-col">
-                      <div className="bin">
-                        {bin.map((i) => (
-                          <div key={i} className="block" title={`Item ${i + 1} · size ${run.items[i]}`}
-                            style={{ height: `${(run.items[i] / run.capacity) * 100}%`, background: color(i) }}>
-                            {run.items[i]}
-                          </div>
-                        ))}
-                      </div>
-                      <span className="small">Bin {b + 1}</span>
-                      <span className="muted small">{shown.loads[b]}/{run.capacity}</span>
-                    </div>
-                  ))}
-                </div>
+                <Bins result={shown} items={run.items} capacity={run.capacity} />
               )}
             </section>
           )}
